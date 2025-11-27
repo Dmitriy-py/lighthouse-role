@@ -1,0 +1,36 @@
+---
+- name: Install Nginx, PHP dependencies, and Git
+  ansible.builtin.package:
+    name:
+      - nginx
+      - php-fpm
+      - git
+    state: present
+
+- name: Clone LightHouse source code
+  ansible.builtin.git:
+    repo: 'https://github.com/VKCOM/lighthouse.git'
+    dest: "{{ lighthouse_web_root }}"
+    version: master
+    force: yes
+
+- name: Deploy Nginx configuration for LightHouse
+  ansible.builtin.template:
+    src: nginx_lighthouse.conf.j2
+    dest: /etc/nginx/sites-available/lighthouse.conf
+  notify: Restart nginx
+
+- name: Enable LightHouse site
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/lighthouse.conf
+    dest: /etc/nginx/sites-enabled/lighthouse.conf
+    state: link
+  notify: Restart nginx
+
+- name: Deploy LightHouse database configuration
+  ansible.builtin.template:
+    src: config.php.j2
+    dest: "{{ lighthouse_web_root }}/config.php"
+    owner: www-data
+    group: www-data
+    mode: '0644'

@@ -1,0 +1,6 @@
+---
+lighthouse_web_root: /var/www/lighthouse
+lighthouse_ch_host: 127.0.0.1
+lighthouse_ch_port: 8123 # HTTP port
+lighthouse_ch_user: default
+lighthouse_ch_password: ""
